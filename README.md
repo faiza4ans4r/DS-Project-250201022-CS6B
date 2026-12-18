@@ -37,5 +37,5 @@ main.cpp will be added soon. It will generate 100,000 records and test all three
 I learned that for large data like 1 Lakh, BST is better than Linked List because it does not check every record.
 
 ## Author
-Faiza Anar
+Faiza Ansar
 Data Structures Course Project - NADRA Citizen Record Search System
