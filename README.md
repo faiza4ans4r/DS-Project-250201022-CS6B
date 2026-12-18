@@ -24,10 +24,11 @@ NADRA has to search among 100,000 citizens by CNIC. If we check one by one, it w
 - Result: Best overall for 100k data
 
 ## Project Structure
--citizen.h - Citizen record with Name, CNIC, City,Gender,Age
--linkedlist.h - Linked List code
--sortedarray.h - Sorted Array code for 100,000 records
--bst.h - BST code
+
+- citizen.h - Citizen record with Name, CNIC, City, Gender, Age
+- linkedlist.h - Linked List code
+- sortedarray.h - Sorted Array code for 100,000 records
+- bst.h - BST code
 
 ## How to Run
 main.cpp will be added soon. It will generate 100,000 records and test all three structures.
