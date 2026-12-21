@@ -1,0 +1,13 @@
+N,Structure,Insert_ms,Search_10000_times_ms
+10000,LinkedList,36,885
+10000,SortedArray,3445,3
+10000,BST,91,19
+25000,LinkedList,85,2597
+25000,SortedArray,21378,2
+25000,BST,245,29
+50000,LinkedList,172,4599
+50000,SortedArray,Skipped,Skipped
+50000,BST,498,14
+100000,LinkedList,335,9924
+100000,SortedArray,Skipped,Skipped
+100000,BST,1177,29
