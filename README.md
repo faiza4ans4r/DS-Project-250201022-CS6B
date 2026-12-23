@@ -39,6 +39,16 @@ Synthetic dataset with up to 100,000 records. Each record has CNIC (string), nam
     - citizens.txt - Sample citizen data
 - **report/**
     - 250201022-FaizaAnsar-CS06B-DS_Project.docx - Full project report with analysis
+      
+## How to Build and Run
+
+**Compile:**
+g++ benchmarks/benchmark.cpp -o benchmark.exe
+
+**Run:**
+./benchmark.exe
+
+**Compiler:** g++ (MinGW), **OS:** Windows 11
 
 ## Final Results (Benchmark)
 
