@@ -24,20 +24,20 @@ NADRA has to search among 100,000 citizens by CNIC. If we check one by one, it w
 - **Result:** Best overall for 100k data
 
 ## Project Structure
-src/
-  citizen.h - Citizen record with Name, CNIC, City, Gender, Age
-  linkedlist.h - Linked List code
-  sortedarray.h - Sorted Array code for 100,000 records
-  bst.h - BST code
-  main.cpp - Main program to generate 100,000 records and test all structures
-benchmarks/
-  benchmark.cpp - Benchmark code to measure Insert, Search and Memory
-  results.csv - Final results with Memory_MB column
-data_scripts/
-  citizens.txt - Sample citizen data
-report/
-  report.md - Full project report with analysis
-  
+- **src/**
+    - citizen.h - Citizen record with Name, CNIC, City, Gender, Age
+    - linkedlist.h - Linked List code
+    - sortedarray.h - Sorted Array code for 100,000 records
+    - bst.h - BST code
+    - main.cpp - Main program to generate 100,000 records and test all structures
+- **benchmarks/**
+    - benchmark.cpp - Benchmark code to measure Insert, Search and Memory
+    - results.csv - Final results with Memory_MB column
+- **data_scripts/**
+    - citizens.txt - Sample citizen data
+- **report/**
+    - report.md - Full project report with analysis
+
 ## Final Results (Benchmark)
 
 | N | Structure | Insert (ms) | Search 10000 times (ms) | Memory (MB) |
