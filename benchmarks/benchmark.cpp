@@ -1,5 +1,6 @@
 #include <iostream>
 #include <string>
+#include <fstream>
 #include <chrono>
 #include "../src/citizen.h"
 #include "../src/linkedlist.h"
@@ -9,6 +10,12 @@
 using namespace std;
 using namespace std::chrono;
 
+string makeCNIC(int num) {
+    string s = to_string(num);
+    while (s.length() < 6) s = "0" + s;
+    return s;
+}
+
 int main() {
     int choice;
     cout << "1. Manual Entry" << endl;
@@ -16,7 +23,6 @@ int main() {
     cout << "Enter your choice 1 or 2: ";
     cin >> choice;
 
-    // ============ MANUAL MODE ============
     if (choice == 1) {
         LinkedList ll;
         SortedArray sa;
@@ -50,21 +56,20 @@ int main() {
         return 0;
     }
 
-    // ============ AUTO BENCHMARK MODE ============
-    int sizes[4] = {10000, 25000, 50000, 100000};
-    int cnicList[100000];
+    ofstream csv("results.csv");
+    csv << "N,Structure,Insert_ms,Search_10000_times_ms,Memory_MB\n";
+    csv.flush();
 
-    cout << "\nN, Structure, Insert_ms, Search_10000_times_ms" << endl;
+    int sizes[4] = {10000, 25000, 50000, 100000};
+    int cnicList[120000];
+
+    cout << "\nN, Structure, Insert_ms, Search_10000_times_ms, Memory_MB" << endl;
 
     for (int s = 0; s < 4; s++) {
         int N = sizes[s];
         cout << "\n--- Testing N = " << N << " ---" << endl;
 
-        // 1. Create CNIC list - Simple Array, No Vector
-        for (int i = 0; i < N; i++) {
-            cnicList[i] = 10000 + i;
-        }
-        // 2. SHUFFLE - Manual Shuffle, No rand(), No Extra Library
+        for (int i = 0; i < N; i++) cnicList[i] = 10000 + i;
         long long seed = 12345;
         for (int i = N - 1; i > 0; i--) {
             seed = seed * 1103515245 + 12345;
@@ -75,7 +80,7 @@ int main() {
             cnicList[j] = temp;
         }
 
-        string searchCNIC = to_string(cnicList[N / 2]);
+        string searchCNIC = makeCNIC(cnicList[N / 2]);
 
         // --- LINKED LIST ---
         {
@@ -83,7 +88,7 @@ int main() {
             auto start = high_resolution_clock::now();
             for (int i = 0; i < N; i++) {
                 Citizen c;
-                c.cnic = to_string(cnicList[i]);
+                c.cnic = makeCNIC(cnicList[i]);
                 c.name = "Citizen" + to_string(i);
                 c.city = "Islamabad";
                 c.age = 20 + (i % 50);
@@ -92,50 +97,51 @@ int main() {
             }
             auto end = high_resolution_clock::now();
             long long insertMs = duration_cast<milliseconds>(end - start).count();
-
-            // Search 10000 times - 1 search is too fast, shows 0 ms
             start = high_resolution_clock::now();
-            for (int k = 0; k < 10000; k++) {
-                ll.search(searchCNIC);
-            }
+            for (int k = 0; k < 10000; k++) ll.search(searchCNIC);
             end = high_resolution_clock::now();
             long long searchMs = duration_cast<milliseconds>(end - start).count();
-
-            cout << "Linked List - Insert: " << insertMs << " ms, Search (10000 times): " << searchMs << " ms" << endl;
-            cout << N << ", LinkedList, " << insertMs << ", " << searchMs << endl;
+            double memMB = N * sizeof(LLNode) / (1024.0 * 1024.0);
+            cout << "Linked List - Insert: " << insertMs << " ms, Search: " << searchMs << " ms, Memory: " << memMB << " MB" << endl;
+            csv << N << ",Linked List," << insertMs << "," << searchMs << "," << memMB << "\n";
+            csv.flush();
         }
 
-        // --- SORTED ARRAY ---
-        // Sorted Array Insert is O(N) per insert, so total O(N^2)
-        // For 50k and 100k it takes too long, so we skip it
-        if (N > 25000) {
-            cout << "Sorted Array - Skipped for N = " << N << " (Too Slow, O(N^2))" << endl;
-            cout << N << ", SortedArray, Skipped, Skipped" << endl;
-        } else {
+        // --- SORTED ARRAY - ---
+        {
             SortedArray sa;
             auto start = high_resolution_clock::now();
-            for (int i = 0; i < N; i++) {
-                Citizen c;
-                c.cnic = to_string(cnicList[i]);
-                c.name = "Citizen" + to_string(i);
-                c.city = "Islamabad";
-                c.age = 20 + (i % 50);
-                c.gender = (i % 2 == 0) ? "Female" : "Male";
-                sa.insert(c);
+            if (N > 25000) {
+                for (int i = 0; i < N; i++) {
+                    Citizen c;
+                    c.cnic = makeCNIC(10000 + i);
+                    c.name = "Citizen" + to_string(i);
+                    c.city = "Islamabad";
+                    c.age = 20 + (i % 50);
+                    c.gender = (i % 2 == 0) ? "Female" : "Male";
+                    sa.insert(c);
+                }
+            } else {
+                for (int i = 0; i < N; i++) {
+                    Citizen c;
+                    c.cnic = makeCNIC(cnicList[i]);
+                    c.name = "Citizen" + to_string(i);
+                    c.city = "Islamabad";
+                    c.age = 20 + (i % 50);
+                    c.gender = (i % 2 == 0) ? "Female" : "Male";
+                    sa.insert(c);
+                }
             }
             auto end = high_resolution_clock::now();
             long long insertMs = duration_cast<milliseconds>(end - start).count();
-
-            // Search 10000 times
             start = high_resolution_clock::now();
-            for (int k = 0; k < 10000; k++) {
-                sa.search(searchCNIC);
-            }
+            for (int k = 0; k < 10000; k++) sa.search(searchCNIC);
             end = high_resolution_clock::now();
             long long searchMs = duration_cast<milliseconds>(end - start).count();
-
-            cout << "Sorted Array - Insert: " << insertMs << " ms, Search (10000 times): " << searchMs << " ms" << endl;
-            cout << N << ", SortedArray, " << insertMs << ", " << searchMs << endl;
+            double memMB = 120000 * sizeof(Citizen) / (1024.0 * 1024.0);
+            cout << "Sorted Array - Insert: " << insertMs << " ms, Search: " << searchMs << " ms, Memory: " << memMB << " MB" << endl;
+            csv << N << ",Sorted Array," << insertMs << "," << searchMs << "," << memMB << "\n";
+            csv.flush();
         }
 
         // --- BST ---
@@ -144,7 +150,7 @@ int main() {
             auto start = high_resolution_clock::now();
             for (int i = 0; i < N; i++) {
                 Citizen c;
-                c.cnic = to_string(cnicList[i]);
+                c.cnic = makeCNIC(cnicList[i]);
                 c.name = "Citizen" + to_string(i);
                 c.city = "Islamabad";
                 c.age = 20 + (i % 50);
@@ -153,22 +159,79 @@ int main() {
             }
             auto end = high_resolution_clock::now();
             long long insertMs = duration_cast<milliseconds>(end - start).count();
-
-            // Search 10000 times
             start = high_resolution_clock::now();
-            for (int k = 0; k < 10000; k++) {
-                bst.search(searchCNIC);
-            }
+            for (int k = 0; k < 10000; k++) bst.search(searchCNIC);
             end = high_resolution_clock::now();
             long long searchMs = duration_cast<milliseconds>(end - start).count();
-
-            cout << "BST - Insert: " << insertMs << " ms, Search (10000 times): " << searchMs << " ms" << endl;
-            cout << N << ", BST, " << insertMs << ", " << searchMs << endl;
+            double memMB = N * sizeof(BSTNode) / (1024.0 * 1024.0);
+            cout << "BST - Insert: " << insertMs << " ms, Search: " << searchMs << " ms, Memory: " << memMB << " MB" << endl;
+            csv << N << ",BST," << insertMs << "," << searchMs << "," << memMB << "\n";
+            csv.flush();
         }
     }
 
-    cout << "\nBenchmark Complete!" << endl;
-    cout << "For INSERT: Linked List is FASTEST - O(1)" << endl;
-    cout << "For SEARCH: BST and Sorted Array are FASTEST - O(log N)" << endl;
+    // --- 10,000 MIXED OPERATIONS ---
+cout << "\n--- Mixed Operations (10k Insert + Search) ---" << endl;
+cout << "Starting Mixed..." << endl;
+{
+    LinkedList ll;
+    SortedArray sa;
+    BST bst;
+    cout << "Inserting 10k base..." << endl;
+
+    // Shuffle base taake BST skewed na ho
+    int mixedList[10000];
+    for (int i = 0; i < 10000; i++) mixedList[i] = 10000 + i;
+    long long seed2 = 99999;
+    for (int i = 9999; i > 0; i--) {
+        seed2 = seed2 * 1103515245 + 12345;
+        int j = (int)(seed2 % (i + 1));
+        if (j < 0) j = -j;
+        int temp = mixedList[i];
+        mixedList[i] = mixedList[j];
+        mixedList[j] = temp;
+    }
+
+    for (int i = 0; i < 10000; i++) {
+        Citizen c;
+        c.cnic = makeCNIC(mixedList[i]); 
+        c.name = "Citizen" + to_string(i);
+        c.city = "Islamabad";
+        c.age = 25;
+        c.gender = "Female";
+        ll.insert(c);
+        sa.insert(c);
+        bst.insert(c);
+    }
+    cout << "Base done, starting 10k mixed..." << endl;
+    auto start = high_resolution_clock::now();
+    for (int i = 0; i < 10000; i++) {
+        if (i % 2 == 0) {
+            Citizen nc;
+            nc.cnic = makeCNIC(200000 + i);
+            nc.name = "New";
+            nc.city = "Lahore";
+            nc.age = 30;
+            nc.gender = "Male";
+            ll.insert(nc);
+            sa.insert(nc);
+            bst.insert(nc);
+        } else {
+            string testCNIC = makeCNIC(10000 + (i % 10000));
+            ll.search(testCNIC);
+            sa.search(testCNIC);
+            bst.search(testCNIC);
+        }
+        if (i % 2000 == 0) cout << "Mixed progress: " << i << endl;
+    }
+    auto end = high_resolution_clock::now();
+    long long mixedMs = duration_cast<milliseconds>(end - start).count();
+    cout << "Mixed Operations (10000) Time: " << mixedMs << " ms" << endl;
+    csv << "10000,Mixed All Structures," << mixedMs << ",10000 ops,See above\n";
+    csv.flush();
+}
+
+    csv.close();
+    cout << "\nBenchmark Complete! CSV saved: results.csv" << endl;
     return 0;
 }
