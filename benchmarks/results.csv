@@ -1,13 +1,14 @@
-N,Structure,Insert_ms,Search_10000_times_ms
-10000,LinkedList,36,885
-10000,SortedArray,3445,3
-10000,BST,91,19
-25000,LinkedList,85,2597
-25000,SortedArray,21378,2
-25000,BST,245,29
-50000,LinkedList,172,4599
-50000,SortedArray,Skipped,Skipped
-50000,BST,498,14
-100000,LinkedList,335,9924
-100000,SortedArray,Skipped,Skipped
-100000,BST,1177,29
+N,Structure,Insert_ms,Search_10000_times_ms,Memory_MB
+10000,Linked List,40,974,0.991821
+10000,Sorted Array,3641,4,11.4441
+10000,BST,42,5,1.02997
+25000,Linked List,97,2819,2.47955
+25000,Sorted Array,21366,3,11.4441
+25000,BST,111,8,2.57492
+50000,Linked List,187,4777,4.95911
+50000,Sorted Array,172,5,11.4441
+50000,BST,213,4,5.14984
+100000,Linked List,370,11068,9.91821
+100000,Sorted Array,349,6,11.4441
+100000,BST,456,9,10.2997
+10000,Mixed All Structures,1970,10000 ops,See above
